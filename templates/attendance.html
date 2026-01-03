@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Attendance - Dayflow HRMS{% endblock %}
+{% block content %}
+<h1 class="mb-4"><i class="fas fa-calendar-check"></i> Attendance Management</h1>
+{% if not is_admin %}
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <form method="POST" action="{{ url_for('checkin') }}">
+                    <button type="submit" class="btn btn-success btn-lg w-100">
+                        <i class="fas fa-sign-in-alt"></i> Check In
+                    </button>
+                </form>
+            </div>
+            <div class="col-md-6">
+                <form method="POST" action="{{ url_for('checkout') }}">
+                    <button type="submit" class="btn btn-danger btn-lg w-100">
+                        <i class="fas fa-sign-out-alt"></i> Check Out
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h5><i class="fas fa-calendar"></i> Attendance Records</h5>
+    </div>
+    <div class="card-body">
+        {% if attendance %}
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    {% if is_admin %}<th>Employee ID</th><th>Employee</th>{% endif %}
+                    <th>Date</th>
+                    <th>Check In</th>
+                    <th>Check Out</th>
+                    <th>Status</th>
+                    <th>Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in attendance %}
+                <tr>
+                    {% if is_admin %}<td>{{ record.employee.employee_id }}</td><td>{{ record.employee.first_name }} {{ record.employee.last_name }}</td>{% endif %}
+                    <td>{{ record.date.strftime('%Y-%m-%d') }}</td>
+                    <td>{{ record.check_in.strftime('%H:%M') if record.check_in else '-' }}</td>
+                    <td>{{ record.check_out.strftime('%H:%M') if record.check_out else '-' }}</td>
+                    <td><span class="status-badge status-{{ record.status.lower() }}">{{ record.status }}</span></td>
+                    <td>{{ record.remarks or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted">No attendance records found.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
